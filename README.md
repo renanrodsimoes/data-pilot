@@ -62,7 +62,7 @@ Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 
 - Gráfico e ferramenta com as **5 cidades que mais vendem**.
 - Ao **clicar numa cidade** do gráfico, ela ganha destaque e mostra os próprios indicadores.
-- Gráfico da **taxa de cancelamento por mês**, que aparece quando uma categoria é selecionada.
+- Gráfico da **taxa de cancelamento por mês**, que aparece ao selecionar uma categoria e passa a mostrar só a cidade clicada no ranking.
 - **Idioma** da tela em português ou inglês.
 - **Exportação em Excel** (resumo e vendas filtradas) e em **CSV**.
 - **Tema visual** próprio, definido em `.streamlit/config.toml`.

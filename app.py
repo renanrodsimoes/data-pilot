@@ -41,7 +41,8 @@ CORES_CIDADES = {
 }
 
 
-def grafico_cidades(dados) -> None:
+def grafico_cidades(dados) -> str | None:
+    """Desenha o ranking e devolve a cidade clicada, se houver."""
     # A seleção do clique anterior fica guardada na chave do gráfico
     estado = st.session_state.get("cidades")
     pontos = estado["selection"]["points"] if estado else []
@@ -67,6 +68,19 @@ def grafico_cidades(dados) -> None:
         c3.metric(t["ticket"], moeda(metrics.ticket_medio(cidade)), border=True)
         c4.metric(t["clientes"], metrics.clientes_unicos(cidade), border=True)
         c5.metric(t["cancelamento"], f"{metrics.taxa_cancelamento(cidade):.2f}%".replace(".", ","), border=True)
+        return escolhida
+    return None
+
+
+def grafico_cancelamento(dados, local: str) -> None:
+    figura = px.bar(metrics.cancelamento_por_mes(dados), x="mes", y="taxa", text="taxa",
+                    hover_data=["cancelados", "pedidos"],
+                    title=f'{t["cancelamento_mensal"]}: {local}',
+                    labels={"mes": t["mes"], "taxa": t["eixo_taxa"],
+                            "cancelados": t["cancelados"], "pedidos": t["pedidos"]})
+    figura.update_traces(marker_color="#DB2777", texttemplate="%{text:.0f}%")
+    figura.update_xaxes(type="category")
+    st.plotly_chart(figura)
 
 
 def resumo(dados) -> pd.DataFrame:
@@ -137,16 +151,13 @@ def painel() -> None:
     mensal.update_xaxes(type="category")
     st.plotly_chart(mensal)
 
-    if categoria != "Todas":
-        cancelados = px.bar(metrics.cancelamento_por_mes(dados), x="mes", y="taxa", text="taxa",
-                            hover_data=["cancelados", "pedidos"], title=t["cancelamento_mensal"],
-                            labels={"mes": t["mes"], "taxa": t["eixo_taxa"],
-                                    "cancelados": t["cancelados"], "pedidos": t["pedidos"]})
-        cancelados.update_traces(marker_color="#DB2777", texttemplate="%{text:.0f}%")
-        cancelados.update_xaxes(type="category")
-        st.plotly_chart(cancelados)
+    cidade = grafico_cidades(dados)
 
-    grafico_cidades(dados)
+    # Aparece ao escolher uma categoria ou ao clicar numa cidade
+    if categoria != "Todas" or cidade:
+        partes = [p for p in (categoria if categoria != "Todas" else None, cidade) if p]
+        grafico_cancelamento(metrics.filtrar(dados, cidade=cidade), " · ".join(partes))
+
     exportar(dados)
 
 
