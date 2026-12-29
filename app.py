@@ -57,11 +57,12 @@ def grafico_cidades(dados) -> None:
     if escolhida in set(ranking["cidade"]):
         cidade = metrics.filtrar(dados, cidade=escolhida)
         st.subheader(escolhida)
-        c1, c2, c3, c4 = st.columns(4)
+        c1, c2, c3, c4, c5 = st.columns(5)
         c1.metric("Receita", moeda(metrics.receita_total(cidade)), border=True)
         c2.metric("Pedidos", metrics.total_pedidos(cidade), border=True)
         c3.metric("Ticket médio", moeda(metrics.ticket_medio(cidade)), border=True)
         c4.metric("Clientes únicos", metrics.clientes_unicos(cidade), border=True)
+        c5.metric("Cancelamento", f"{metrics.taxa_cancelamento(cidade):.2f}%".replace(".", ","), border=True)
 
 
 def painel() -> None:
