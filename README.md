@@ -44,7 +44,7 @@ O app abre em <http://localhost:8502> (porta definida em `.streamlit/config.toml
 
 ## Ferramentas que o modelo pode chamar
 
-Todas aceitam `categoria`, `data_inicio` e `data_fim` (opcionais).
+Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 
 | Ferramenta | Retorna |
 | --- | --- |
@@ -54,12 +54,14 @@ Todas aceitam `categoria`, `data_inicio` e `data_fim` (opcionais).
 | `clientes_unicos` | Clientes diferentes que compraram |
 | `taxa_cancelamento` | Percentual de pedidos cancelados |
 | `receita_por_mes` | Receita mês a mês |
+| `receita_por_cidade` | Valor vendido em cada cidade |
 | `top_cidades` | As 5 cidades que mais vendem |
 
 ## Melhorias que escolhi
 
 - Gráfico e ferramenta com as **5 cidades que mais vendem**.
-- Filtro por **período** nas perguntas do chat.
+- Filtro por **período** e por **cidade** nas perguntas do chat.
+- Ferramenta que **separa as vendas por cidade**.
 
 ## Estrutura
 

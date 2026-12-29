@@ -19,6 +19,7 @@ INSTRUCOES = (
 
 FILTROS = {
     "categoria": {"type": "string", "description": "Categoria do produto, ex.: Acessórios"},
+    "cidade": {"type": "string", "description": "Cidade da venda, ex.: Recife"},
     "data_inicio": {"type": "string", "description": "Data inicial AAAA-MM-DD"},
     "data_fim": {"type": "string", "description": "Data final AAAA-MM-DD"},
 }
@@ -31,6 +32,7 @@ FUNCOES = {
     "clientes_unicos": (metrics.clientes_unicos, "Número de clientes diferentes que compraram."),
     "taxa_cancelamento": (metrics.taxa_cancelamento, "Percentual de pedidos cancelados."),
     "receita_por_mes": (metrics.receita_por_mes, "Receita de cada mês."),
+    "receita_por_cidade": (metrics.receita_por_cidade, "Valor vendido em cada cidade. Use para separar ou comparar vendas por cidade."),
     "top_cidades": (metrics.top_cidades, "Ranking das 5 cidades que mais vendem."),
 }
 

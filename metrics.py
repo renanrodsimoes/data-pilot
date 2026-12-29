@@ -9,10 +9,12 @@ def carregar_dados() -> pd.DataFrame:
     return pd.read_csv(SAIDA, sep=";", decimal=",", parse_dates=["data"])
 
 
-def filtrar(df, categoria=None, data_inicio=None, data_fim=None):
+def filtrar(df, categoria=None, cidade=None, data_inicio=None, data_fim=None):
     """Filtros opcionais. Datas no formato AAAA-MM-DD."""
     if categoria:
         df = df[df["categoria"].str.lower() == categoria.strip().lower()]
+    if cidade:
+        df = df[df["cidade"].str.lower() == cidade.strip().lower()]
     if data_inicio:
         df = df[df["data"] >= pd.to_datetime(data_inicio)]
     if data_fim:
@@ -51,6 +53,17 @@ def taxa_cancelamento(df) -> float:
 def receita_por_mes(df) -> pd.DataFrame:
     # O groupby ignora linhas sem mês (datas inválidas)
     return concluidos(df).groupby("mes", as_index=False)["receita"].sum().round(2)
+
+
+def receita_por_cidade(df) -> pd.DataFrame:
+    """Todas as cidades, da que mais vende para a que menos vende."""
+    return (
+        concluidos(df)
+        .groupby("cidade", as_index=False)["receita"]
+        .sum()
+        .round(2)
+        .sort_values("receita", ascending=False)
+    )
 
 
 def top_cidades(df, quantidade=5) -> pd.DataFrame:
