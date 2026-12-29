@@ -2,6 +2,7 @@
 
 import json
 import os
+import unicodedata
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -14,6 +15,8 @@ load_dotenv(BASE / ".env")
 INSTRUCOES = (
     "Você é o assistente de vendas Data Pilot. Responda em português. "
     "Todo número deve vir das ferramentas: nunca calcule nem invente valores. "
+    "Todos os filtros são opcionais: sem período na pergunta, considere a base inteira "
+    "e não peça datas. "
     "Se nenhuma ferramenta responder à pergunta, diga isso. "
     "Se o resultado for sem_dados, diga que não houve pedidos com esses filtros; "
     "não responda zero."
@@ -52,11 +55,29 @@ FERRAMENTAS = [
 ]
 
 
+def sem_acento(texto: str) -> str:
+    decomposto = unicodedata.normalize("NFKD", texto.strip().lower())
+    return "".join(c for c in decomposto if not unicodedata.combining(c))
+
+
+def nome_oficial(df, coluna: str, valor: str) -> str:
+    """Acha o nome como está na base, sem ligar para acento ou maiúscula."""
+    opcoes = sorted(df[coluna].dropna().unique())
+    for opcao in opcoes:
+        if sem_acento(opcao) == sem_acento(valor):
+            return opcao
+    # Erro diferente de "sem vendas": o nome é que não existe
+    raise ValueError(f"{coluna} '{valor}' não existe. Opções: {', '.join(opcoes)}")
+
+
 def executar(df, nome: str, argumentos: str) -> str:
     """Executa a função pedida pelo modelo e devolve o resultado em JSON."""
     try:
         funcao, _ = FUNCOES[nome]
         filtros = json.loads(argumentos or "{}")
+        for coluna in ("categoria", "cidade"):
+            if filtros.get(coluna):
+                filtros[coluna] = nome_oficial(df, coluna, filtros[coluna])
         dados = metrics.filtrar(df, **filtros)
         if dados.empty:
             # Sem isto, "nenhum pedido" viraria 0% ou R$ 0 e pareceria um resultado real
@@ -81,7 +102,13 @@ def criar_cliente() -> OpenAI:
 def perguntar(df, historico: list, cliente=None, idioma="Português") -> str:
     cliente = cliente or criar_cliente()
     modelo = os.getenv("OPENROUTER_MODEL", "openrouter/free")
-    mensagens = [{"role": "system", "content": f"{INSTRUCOES} Idioma da resposta: {idioma}."}, *historico]
+    nomes = (
+        f"Categorias da base: {', '.join(sorted(df['categoria'].dropna().unique()))}. "
+        f"Cidades da base: {', '.join(sorted(df['cidade'].dropna().unique()))}. "
+        "Se o usuário escrever um nome parecido (ex.: imóveis), use o da base "
+        "e diga qual usou."
+    )
+    mensagens = [{"role": "system", "content": f"{INSTRUCOES} {nomes} Idioma da resposta: {idioma}."}, *historico]
 
     for _ in range(5):  # limite para o modelo não ficar em loop
         resposta = cliente.chat.completions.create(
