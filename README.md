@@ -1,0 +1,77 @@
+# Data Pilot
+
+Painel de vendas em Python que também conversa: você pergunta em português e um modelo de linguagem escolhe qual cálculo executar. **O Python calcula, a IA só explica.**
+
+Projeto do desafio "Data Pilot - Análise Inteligente de Dados com Agentes de IA" (DIO).
+
+![Painel de vendas](prints/painel.jpg)
+
+## De onde vêm os dados
+
+Os dados são **fictícios**, gerados pelo script `gerar_dados.py` com semente fixa. São 225 linhas de vendas de 2025, com problemas propositais para praticar a limpeza: status escritos de formas diferentes, datas inválidas e linhas duplicadas.
+
+## O que o projeto faz
+
+- **Limpeza:** converte datas, padroniza o status, remove duplicadas e calcula a receita.
+- **Painel:** receita total, pedidos, ticket médio, clientes únicos, taxa de cancelamento, receita por mês e filtro por categoria.
+- **Conversa:** chat com function calling pelo OpenRouter, sem framework de agentes.
+
+Receita, pedidos, ticket médio e clientes consideram apenas pedidos concluídos.
+
+## Como instalar e rodar
+
+Requer Python 3.13. No Windows (PowerShell), dentro da pasta do projeto:
+
+```powershell
+py -3.13 -m pip install -r requirements.txt
+```
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abra o `.env` e preencha `OPENROUTER_API_KEY` com uma chave criada em <https://openrouter.ai/keys>. O painel funciona sem a chave; só o chat precisa dela.
+
+```powershell
+py -3.13 preprocess.py
+```
+
+```powershell
+py -3.13 -m streamlit run app.py
+```
+
+## Ferramentas que o modelo pode chamar
+
+Todas aceitam `categoria`, `data_inicio` e `data_fim` (opcionais).
+
+| Ferramenta | Retorna |
+| --- | --- |
+| `receita_total` | Faturamento dos pedidos concluídos |
+| `total_pedidos` | Quantidade de pedidos concluídos |
+| `ticket_medio` | Valor médio por pedido |
+| `clientes_unicos` | Clientes diferentes que compraram |
+| `taxa_cancelamento` | Percentual de pedidos cancelados |
+| `receita_por_mes` | Receita mês a mês |
+| `top_cidades` | As 5 cidades que mais vendem |
+
+## Melhorias que escolhi
+
+- Gráfico e ferramenta com as **5 cidades que mais vendem**.
+- Filtro por **período** nas perguntas do chat.
+
+## Estrutura
+
+```
+├── app.py            # interface Streamlit
+├── llm.py            # chat e ferramentas
+├── metrics.py        # cálculos
+├── preprocess.py     # limpeza dos dados
+├── gerar_dados.py    # gera data/sales.csv
+├── data/sales.csv    # dados brutos
+└── prints/           # capturas de tela
+```
+
+## Limitações
+
+- O modelo gratuito tem limite de uso e às vezes falha ou escolhe a ferramenta errada.
+- Linhas com data inválida entram nos totais, mas ficam fora do gráfico mensal e dos filtros por período.
