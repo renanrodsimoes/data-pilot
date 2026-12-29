@@ -137,6 +137,15 @@ def painel() -> None:
     mensal.update_xaxes(type="category")
     st.plotly_chart(mensal)
 
+    if categoria != "Todas":
+        cancelados = px.bar(metrics.cancelamento_por_mes(dados), x="mes", y="taxa", text="taxa",
+                            hover_data=["cancelados", "pedidos"], title=t["cancelamento_mensal"],
+                            labels={"mes": t["mes"], "taxa": t["eixo_taxa"],
+                                    "cancelados": t["cancelados"], "pedidos": t["pedidos"]})
+        cancelados.update_traces(marker_color="#DB2777", texttemplate="%{text:.0f}%")
+        cancelados.update_xaxes(type="category")
+        st.plotly_chart(cancelados)
+
     grafico_cidades(dados)
     exportar(dados)
 

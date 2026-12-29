@@ -53,6 +53,7 @@ Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 | `ticket_medio` | Valor médio por pedido |
 | `clientes_unicos` | Clientes diferentes que compraram |
 | `taxa_cancelamento` | Percentual de pedidos cancelados |
+| `cancelamento_por_mes` | Taxa de cancelamento mês a mês |
 | `receita_por_mes` | Receita mês a mês |
 | `receita_por_cidade` | Valor vendido em cada cidade |
 | `top_cidades` | As 5 cidades que mais vendem |
@@ -61,6 +62,7 @@ Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 
 - Gráfico e ferramenta com as **5 cidades que mais vendem**.
 - Ao **clicar numa cidade** do gráfico, ela ganha destaque e mostra os próprios indicadores.
+- Gráfico da **taxa de cancelamento por mês**, que aparece quando uma categoria é selecionada.
 - **Idioma** da tela em português ou inglês.
 - **Exportação em Excel** (resumo e vendas filtradas) e em **CSV**.
 - **Tema visual** próprio, definido em `.streamlit/config.toml`.

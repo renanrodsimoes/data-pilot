@@ -33,6 +33,7 @@ FUNCOES = {
     "ticket_medio": (metrics.ticket_medio, "Valor médio por pedido concluído."),
     "clientes_unicos": (metrics.clientes_unicos, "Número de clientes diferentes que compraram."),
     "taxa_cancelamento": (metrics.taxa_cancelamento, "Percentual de pedidos cancelados."),
+    "cancelamento_por_mes": (metrics.cancelamento_por_mes, "Taxa de cancelamento de cada mês, com total de pedidos e cancelados."),
     "receita_por_mes": (metrics.receita_por_mes, "Receita de cada mês."),
     "receita_por_cidade": (metrics.receita_por_cidade, "Valor vendido em cada cidade. Use para separar ou comparar vendas por cidade."),
     "top_cidades": (metrics.top_cidades, "Ranking das 5 cidades que mais vendem."),

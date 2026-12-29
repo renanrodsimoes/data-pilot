@@ -50,6 +50,18 @@ def taxa_cancelamento(df) -> float:
     return round(cancelados / todos * 100, 2) if todos else 0.0
 
 
+def cancelamento_por_mes(df) -> pd.DataFrame:
+    """Percentual de cancelados em cada mês, com as quantidades que o geraram."""
+    pedidos = df.dropna(subset=["mes"]).drop_duplicates("pedido_id")
+    mensal = (
+        pedidos.assign(cancelado=pedidos["status"] == "cancelado")
+        .groupby("mes", as_index=False)
+        .agg(pedidos=("pedido_id", "count"), cancelados=("cancelado", "sum"))
+    )
+    mensal["taxa"] = (mensal["cancelados"] / mensal["pedidos"] * 100).round(2)
+    return mensal
+
+
 def receita_por_mes(df) -> pd.DataFrame:
     # O groupby ignora linhas sem mês (datas inválidas)
     return concluidos(df).groupby("mes", as_index=False)["receita"].sum().round(2)
