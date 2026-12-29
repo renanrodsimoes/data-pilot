@@ -4,10 +4,11 @@ import os
 
 import plotly.express as px
 import streamlit as st
+from dotenv import load_dotenv
 
 import llm
 import metrics
-from preprocess import SAIDA
+from preprocess import BASE, SAIDA
 
 st.set_page_config(page_title="Data Pilot", page_icon="📊", layout="wide")
 
@@ -50,6 +51,8 @@ def painel() -> None:
 
 def conversa() -> None:
     st.title("💬 Converse com os dados")
+    # Relê o .env a cada atualização: não precisa reiniciar após salvar a chave
+    load_dotenv(BASE / ".env", override=True)
     if not os.getenv("OPENROUTER_API_KEY"):
         st.warning("Configure OPENROUTER_API_KEY no arquivo .env para usar o chat.")
         return
@@ -76,4 +79,7 @@ def conversa() -> None:
 
 
 menu = st.sidebar.radio("Menu", ["Painel", "Conversa"])
-painel() if menu == "Painel" else conversa()
+if menu == "Painel":
+    painel()
+else:
+    conversa()
