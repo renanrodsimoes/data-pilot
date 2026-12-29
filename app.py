@@ -79,6 +79,7 @@ def conversa() -> None:
 
 
 menu = st.sidebar.radio("Menu", ["Painel", "Conversa"])
+st.sidebar.caption("Este app roda em http://localhost:8502")
 if menu == "Painel":
     painel()
 else:

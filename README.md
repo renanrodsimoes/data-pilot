@@ -40,6 +40,8 @@ py -3.13 preprocess.py
 py -3.13 -m streamlit run app.py
 ```
 
+O app abre em <http://localhost:8502> (porta definida em `.streamlit/config.toml`). Rode o comando de dentro da pasta do projeto, onde está o `.env`.
+
 ## Ferramentas que o modelo pode chamar
 
 Todas aceitam `categoria`, `data_inicio` e `data_fim` (opcionais).
