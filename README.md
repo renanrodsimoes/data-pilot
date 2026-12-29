@@ -60,6 +60,8 @@ Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 ## Melhorias que escolhi
 
 - Gráfico e ferramenta com as **5 cidades que mais vendem**.
+- Ao **clicar numa cidade** do gráfico, ela ganha destaque e mostra os próprios indicadores.
+- **Tema visual** próprio, definido em `.streamlit/config.toml`.
 - Filtro por **período** e por **cidade** nas perguntas do chat.
 - Ferramenta que **separa as vendas por cidade**.
 
