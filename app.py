@@ -1,6 +1,7 @@
 """Interface: rode com `streamlit run app.py`."""
 
 import os
+from base64 import b64encode
 from io import BytesIO
 
 import pandas as pd
@@ -85,6 +86,14 @@ def para_csv(tabela) -> bytes:
     return tabela.to_csv(index=False, sep=";", decimal=",", float_format="%.2f").encode("utf-8-sig")
 
 
+# Ícone próprio no estilo de planilha: quadrado verde com um X branco
+ICONE_EXCEL = "data:image/svg+xml;base64," + b64encode(
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+    b'<rect width="24" height="24" rx="4" fill="#1D6F42"/>'
+    b'<path d="M7 6l10 12M17 6L7 18" stroke="#fff" stroke-width="3"/></svg>'
+).decode()
+
+
 def para_excel(dados) -> bytes:
     arquivo = BytesIO()
     with pd.ExcelWriter(arquivo, engine="openpyxl", date_format="DD/MM/YYYY",
@@ -98,11 +107,15 @@ def para_excel(dados) -> bytes:
 
 
 def exportar(dados) -> None:
+    # O ícone vai por CSS: dentro do rótulo o Streamlit cortava o texto
+    st.html(f'<style>.st-key-excel button p::before {{content: ""; display: inline-block; '
+            f'width: 18px; height: 18px; margin-right: 8px; vertical-align: text-bottom; '
+            f'background: url("{ICONE_EXCEL}") center / contain no-repeat;}}</style>')
     esquerda, direita = st.columns(2)
     esquerda.download_button(
         t["baixar_excel"], para_excel(dados), "analise_de_vendas.xlsx",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    direita.download_button(t["baixar_csv"], para_csv(dados), "vendas.csv", "text/csv")
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch", key="excel")
+    direita.download_button(t["baixar_csv"], para_csv(dados), "vendas.csv", "text/csv", width="stretch")
 
 
 def painel() -> None:
