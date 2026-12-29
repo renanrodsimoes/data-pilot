@@ -15,8 +15,8 @@ PRODUTOS = [
     ("Teclado Mecânico Pro", "Acessórios", 329.90),
     ("Webcam Full HD", "Acessórios", 219.90),
     ("Headset Cloud", "Acessórios", 279.90),
-    ("Cadeira Ergo", "Móveis", 1259.90),
-    ("Mesa Office", "Móveis", 899.90),
+    ("Cadeira Ergo", "Imobiliário", 1259.90),
+    ("Mesa Office", "Imobiliário", 899.90),
     ("Mochila Urban", "Utilidades", 249.90),
     ("Suporte para Notebook", "Utilidades", 139.90),
 ]

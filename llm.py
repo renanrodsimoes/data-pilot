@@ -20,7 +20,8 @@ INSTRUCOES = (
     "Se nenhuma ferramenta responder à pergunta, diga isso. "
     "Se o resultado for sem_dados, diga que não houve pedidos com esses filtros; "
     "não responda zero. "
-    "Se vier sem_vendas_concluidas, diga quantos pedidos existem e o status deles."
+    "Se o resultado trouxer uma frase, responda com ela (traduzida para o idioma da "
+    "resposta) e nunca diga que não houve vendas."
 )
 
 FILTROS = {
@@ -33,7 +34,7 @@ FILTROS = {
 # nome -> (função, descrição que o modelo lê para escolher)
 FUNCOES = {
     "receita_total": (metrics.receita_total, "Faturamento total em reais dos pedidos concluídos."),
-    "total_pedidos": (metrics.total_pedidos, "Quantidade de pedidos concluídos."),
+    "total_pedidos": (metrics.total_pedidos, "Quantidade de vendas. Use sempre que perguntarem quantas vendas ou pedidos houve."),
     "ticket_medio": (metrics.ticket_medio, "Valor médio por pedido concluído."),
     "clientes_unicos": (metrics.clientes_unicos, "Número de clientes diferentes que compraram."),
     "taxa_cancelamento": (metrics.taxa_cancelamento, "Percentual de pedidos cancelados."),
@@ -61,11 +62,25 @@ def sem_acento(texto: str) -> str:
     return "".join(c for c in decomposto if not unicodedata.combining(c))
 
 
+# Outros jeitos de pedir a mesma categoria
+APELIDOS = {"moveis": "Imobiliário", "imoveis": "Imobiliário", "mobiliario": "Imobiliário"}
+
+
+def frase_vendas(total: int, canceladas: int) -> str:
+    """Frase pronta, para o modelo não dizer "não houve venda" quando houve cancelamento."""
+    inicio = "Houve 1 venda" if total == 1 else f"Houve {total} vendas"
+    if canceladas == total:
+        return inicio + (", porém foi cancelada." if total == 1 else ", porém foram canceladas.")
+    fim = "1 foi cancelada" if canceladas == 1 else f"{canceladas} foram canceladas"
+    return f"{inicio}, porém {fim}."
+
+
 def nome_oficial(df, coluna: str, valor: str) -> str:
     """Acha o nome como está na base, sem ligar para acento ou maiúscula."""
     opcoes = sorted(df[coluna].dropna().unique())
+    procurado = APELIDOS.get(sem_acento(valor), valor)
     for opcao in opcoes:
-        if sem_acento(opcao) == sem_acento(valor):
+        if sem_acento(opcao) == sem_acento(procurado):
             return opcao
     # Erro diferente de "sem vendas": o nome é que não existe
     raise ValueError(f"{coluna} '{valor}' não existe. Opções: {', '.join(opcoes)}")
@@ -85,12 +100,11 @@ def executar(df, nome: str, argumentos: str) -> str:
             return json.dumps({"sem_dados": "Nenhum pedido encontrado com esses filtros."},
                               ensure_ascii=False)
         conta_vendas = nome not in ("taxa_cancelamento", "cancelamento_por_mes")
-        if conta_vendas and metrics.concluidos(dados).empty:
-            # Há pedidos, só que nenhum virou venda: dizer isso, e não "0" ou "não houve"
-            return json.dumps({"sem_vendas_concluidas": True,
-                               "pedidos_encontrados": int(dados["pedido_id"].nunique()),
-                               "pedidos_por_status": dados["status"].value_counts().to_dict()},
-                              ensure_ascii=False)
+        pedidos = dados.drop_duplicates("pedido_id")
+        canceladas = int((pedidos["status"] == "cancelado").sum())
+        if conta_vendas and canceladas and (nome == "total_pedidos" or canceladas == len(pedidos)):
+            # Só a frase: com números soltos, o modelo omitia as canceladas
+            return json.dumps({"frase": frase_vendas(len(pedidos), canceladas)}, ensure_ascii=False)
         resultado = funcao(dados)
         if hasattr(resultado, "to_dict"):
             resultado = resultado.to_dict(orient="records")
@@ -113,7 +127,7 @@ def perguntar(df, historico: list, cliente=None, idioma="Português") -> str:
     nomes = (
         f"Categorias da base: {', '.join(sorted(df['categoria'].dropna().unique()))}. "
         f"Cidades da base: {', '.join(sorted(df['cidade'].dropna().unique()))}. "
-        "Se o usuário escrever um nome parecido (ex.: imóveis), use o da base "
+        "Se o usuário escrever um nome parecido (ex.: móveis ou imóveis para Imobiliário), use o da base "
         "e diga qual usou."
     )
     mensagens = [{"role": "system", "content": f"{INSTRUCOES} {nomes} Idioma da resposta: {idioma}."}, *historico]
