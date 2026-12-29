@@ -10,7 +10,7 @@ import llm
 import metrics
 from preprocess import BASE, SAIDA
 
-st.set_page_config(page_title="Data Pilot", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Análise de dados", page_icon="📊", layout="wide")
 
 if not SAIDA.exists():
     st.error("Dados limpos não encontrados. Rode antes: python preprocess.py")
@@ -115,8 +115,8 @@ def conversa() -> None:
     st.session_state["historico"] = [*novo, {"role": "assistant", "content": resposta}]
 
 
-st.sidebar.title("📊 Data Pilot")
-menu = st.sidebar.radio("Menu", ["Painel", "Conversa"])
+st.sidebar.title("📊 Análise de dados")
+menu = st.sidebar.radio("Filtros", ["Painel", "Conversa"])
 st.sidebar.caption("Este app roda em http://localhost:8502")
 if menu == "Painel":
     painel()
