@@ -14,7 +14,9 @@ load_dotenv(BASE / ".env")
 INSTRUCOES = (
     "Você é o assistente de vendas Data Pilot. Responda em português. "
     "Todo número deve vir das ferramentas: nunca calcule nem invente valores. "
-    "Se nenhuma ferramenta responder à pergunta, diga isso."
+    "Se nenhuma ferramenta responder à pergunta, diga isso. "
+    "Se o resultado for sem_dados, diga que não houve pedidos com esses filtros; "
+    "não responda zero."
 )
 
 FILTROS = {
@@ -54,7 +56,12 @@ def executar(df, nome: str, argumentos: str) -> str:
     try:
         funcao, _ = FUNCOES[nome]
         filtros = json.loads(argumentos or "{}")
-        resultado = funcao(metrics.filtrar(df, **filtros))
+        dados = metrics.filtrar(df, **filtros)
+        if dados.empty:
+            # Sem isto, "nenhum pedido" viraria 0% ou R$ 0 e pareceria um resultado real
+            return json.dumps({"sem_dados": "Nenhum pedido encontrado com esses filtros."},
+                              ensure_ascii=False)
+        resultado = funcao(dados)
         if hasattr(resultado, "to_dict"):
             resultado = resultado.to_dict(orient="records")
         return json.dumps(resultado, ensure_ascii=False)
