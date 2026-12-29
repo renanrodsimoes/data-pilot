@@ -19,7 +19,8 @@ INSTRUCOES = (
     "e não peça datas. "
     "Se nenhuma ferramenta responder à pergunta, diga isso. "
     "Se o resultado for sem_dados, diga que não houve pedidos com esses filtros; "
-    "não responda zero."
+    "não responda zero. "
+    "Se vier sem_vendas_concluidas, diga quantos pedidos existem e o status deles."
 )
 
 FILTROS = {
@@ -82,6 +83,13 @@ def executar(df, nome: str, argumentos: str) -> str:
         if dados.empty:
             # Sem isto, "nenhum pedido" viraria 0% ou R$ 0 e pareceria um resultado real
             return json.dumps({"sem_dados": "Nenhum pedido encontrado com esses filtros."},
+                              ensure_ascii=False)
+        conta_vendas = nome not in ("taxa_cancelamento", "cancelamento_por_mes")
+        if conta_vendas and metrics.concluidos(dados).empty:
+            # Há pedidos, só que nenhum virou venda: dizer isso, e não "0" ou "não houve"
+            return json.dumps({"sem_vendas_concluidas": True,
+                               "pedidos_encontrados": int(dados["pedido_id"].nunique()),
+                               "pedidos_por_status": dados["status"].value_counts().to_dict()},
                               ensure_ascii=False)
         resultado = funcao(dados)
         if hasattr(resultado, "to_dict"):
