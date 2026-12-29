@@ -1,13 +1,16 @@
 """Interface: rode com `streamlit run app.py`."""
 
 import os
+from io import BytesIO
 
+import pandas as pd
 import plotly.express as px
 import streamlit as st
 from dotenv import load_dotenv
 
 import llm
 import metrics
+from textos import TEXTOS
 from preprocess import BASE, SAIDA
 
 st.set_page_config(page_title="Análise de dados", page_icon="📊", layout="wide")
@@ -47,8 +50,8 @@ def grafico_cidades(dados) -> None:
     cores = [CORES_CIDADES.get(c, ("#DDD6FE", "#6D28D9"))[c == escolhida]
              for c in ranking["cidade"]]
     figura = px.bar(ranking, x="receita", y="cidade", orientation="h",
-                    title="5 cidades que mais vendem (clique em uma barra)",
-                    labels={"cidade": "", "receita": "Receita (R$)"})
+                    title=t["cidades"],
+                    labels={"cidade": "", "receita": t["eixo_receita"]})
     figura.update_traces(marker_color=cores, selected_marker_opacity=1,
                          unselected_marker_opacity=1)
     figura.update_yaxes(autorange="reversed")
@@ -58,66 +61,111 @@ def grafico_cidades(dados) -> None:
         cidade = metrics.filtrar(dados, cidade=escolhida)
         st.subheader(escolhida)
         c1, c2, c3, c4, c5 = st.columns(5)
-        c1.metric("Receita", moeda(metrics.receita_total(cidade)), border=True)
-        c2.metric("Pedidos", metrics.total_pedidos(cidade), border=True)
-        c3.metric("Ticket médio", moeda(metrics.ticket_medio(cidade)), border=True)
-        c4.metric("Clientes únicos", metrics.clientes_unicos(cidade), border=True)
-        c5.metric("Cancelamento", f"{metrics.taxa_cancelamento(cidade):.2f}%".replace(".", ","), border=True)
+        c1.metric(t["receita"], moeda(metrics.receita_total(cidade)), border=True)
+        c2.metric(t["pedidos"], metrics.total_pedidos(cidade), border=True)
+        c3.metric(t["ticket"], moeda(metrics.ticket_medio(cidade)), border=True)
+        c4.metric(t["clientes"], metrics.clientes_unicos(cidade), border=True)
+        c5.metric(t["cancelamento"], f"{metrics.taxa_cancelamento(cidade):.2f}%".replace(".", ","), border=True)
+
+
+def resumo(dados) -> pd.DataFrame:
+    """Os indicadores da tela, em formato de tabela para exportar."""
+    linhas = [
+        (t["receita_total"], metrics.receita_total(dados)),
+        (t["pedidos"], metrics.total_pedidos(dados)),
+        (t["ticket"], metrics.ticket_medio(dados)),
+        (t["clientes"], metrics.clientes_unicos(dados)),
+        (t["cancelamento"], metrics.taxa_cancelamento(dados)),
+    ]
+    return pd.DataFrame(linhas, columns=[t["indicador"], t["valor"]], dtype=object)
+
+
+def para_csv(tabela) -> bytes:
+    # ";", vírgula decimal e utf-8-sig: abre certo no Excel em português
+    return tabela.to_csv(index=False, sep=";", decimal=",", float_format="%.2f").encode("utf-8-sig")
+
+
+def para_excel(dados) -> bytes:
+    arquivo = BytesIO()
+    with pd.ExcelWriter(arquivo, engine="openpyxl", date_format="DD/MM/YYYY",
+                        datetime_format="DD/MM/YYYY") as escritor:
+        resumo(dados).to_excel(escritor, sheet_name=t["aba_resumo"], index=False)
+        dados.to_excel(escritor, sheet_name=t["aba_vendas"], index=False)
+        for aba in escritor.sheets.values():
+            for coluna in aba.columns:
+                aba.column_dimensions[coluna[0].column_letter].width = 20
+    return arquivo.getvalue()
+
+
+def exportar(dados) -> None:
+    esquerda, direita = st.columns(2)
+    esquerda.download_button(
+        t["baixar_excel"], para_excel(dados), "analise_de_vendas.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    direita.download_button(t["baixar_csv"], para_csv(dados), "vendas.csv", "text/csv")
 
 
 def painel() -> None:
-    st.title("📊 Painel de vendas")
+    st.title(t["painel_titulo"])
     opcoes = ["Todas", *sorted(df["categoria"].unique())]
-    categoria = st.sidebar.selectbox("Categoria", opcoes)
+    categoria = st.sidebar.selectbox(t["categoria"], opcoes, key="categoria",
+                                     format_func=lambda c: t["todas"] if c == "Todas" else c)
     dados = metrics.filtrar(df, categoria=None if categoria == "Todas" else categoria)
 
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Receita total", moeda(metrics.receita_total(dados)), border=True)
-    c2.metric("Pedidos", metrics.total_pedidos(dados), border=True)
-    c3.metric("Ticket médio", moeda(metrics.ticket_medio(dados)), border=True)
-    c4.metric("Clientes únicos", metrics.clientes_unicos(dados), border=True)
-    c5.metric("Cancelamento", f"{metrics.taxa_cancelamento(dados):.2f}%".replace(".", ","), border=True)
+    c1.metric(t["receita_total"], moeda(metrics.receita_total(dados)), border=True)
+    c2.metric(t["pedidos"], metrics.total_pedidos(dados), border=True)
+    c3.metric(t["ticket"], moeda(metrics.ticket_medio(dados)), border=True)
+    c4.metric(t["clientes"], metrics.clientes_unicos(dados), border=True)
+    c5.metric(t["cancelamento"], f"{metrics.taxa_cancelamento(dados):.2f}%".replace(".", ","), border=True)
 
     mensal = px.bar(metrics.receita_por_mes(dados), x="mes", y="receita",
-                    title="Receita por mês", labels={"mes": "Mês", "receita": "Receita (R$)"})
+                    title=t["por_mes"], labels={"mes": t["mes"], "receita": t["eixo_receita"]})
     mensal.update_xaxes(type="category")
     st.plotly_chart(mensal)
 
     grafico_cidades(dados)
+    exportar(dados)
 
 
 def conversa() -> None:
-    st.title("💬 Converse com os dados")
+    st.title(t["chat_titulo"])
     # Relê o .env a cada atualização: não precisa reiniciar após salvar a chave
     load_dotenv(BASE / ".env", override=True)
     if not os.getenv("OPENROUTER_API_KEY"):
-        st.warning("Configure OPENROUTER_API_KEY no arquivo .env para usar o chat.")
+        st.warning(t["sem_chave"])
         return
 
     historico = st.session_state.setdefault("historico", [])
     for item in historico:
         st.chat_message(item["role"]).write(item["content"])
 
-    pergunta = st.chat_input("Ex.: qual foi a receita de Acessórios?")
+    pergunta = st.chat_input(t["exemplo"])
     if not pergunta:
         return
 
     st.chat_message("user").write(pergunta)
     novo = [*historico, {"role": "user", "content": pergunta}]
     try:
-        with st.spinner("Consultando..."):
-            resposta = llm.perguntar(df, novo)
+        with st.spinner(t["consultando"]):
+            resposta = llm.perguntar(df, novo, idioma=idioma)
     except Exception as erro:  # modelo gratuito falha às vezes
-        st.error(f"Falha ao consultar o modelo: {erro}")
+        st.error(f"{t['falha']}: {erro}")
         return
 
     st.chat_message("assistant").write(resposta)
     st.session_state["historico"] = [*novo, {"role": "assistant", "content": resposta}]
 
 
-st.sidebar.title("📊 Análise de dados")
-menu = st.sidebar.radio("Filtros", ["Painel", "Conversa"])
-st.sidebar.caption("Este app roda em http://localhost:8502")
+_, canto = st.columns([5, 1])
+idioma = canto.selectbox("Idioma / Language", list(TEXTOS), key="idioma",
+                         label_visibility="collapsed")
+t = TEXTOS[idioma]
+
+st.sidebar.title(t["titulo"])
+menu = st.sidebar.radio(t["filtros"], ["Painel", "Conversa"], key="menu",
+                        format_func=lambda m: t[m])
+st.sidebar.caption(t["endereco"])
 if menu == "Painel":
     painel()
 else:

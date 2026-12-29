@@ -70,10 +70,10 @@ def criar_cliente() -> OpenAI:
     )
 
 
-def perguntar(df, historico: list, cliente=None) -> str:
+def perguntar(df, historico: list, cliente=None, idioma="Português") -> str:
     cliente = cliente or criar_cliente()
     modelo = os.getenv("OPENROUTER_MODEL", "openrouter/free")
-    mensagens = [{"role": "system", "content": INSTRUCOES}, *historico]
+    mensagens = [{"role": "system", "content": f"{INSTRUCOES} Idioma da resposta: {idioma}."}, *historico]
 
     for _ in range(5):  # limite para o modelo não ficar em loop
         resposta = cliente.chat.completions.create(

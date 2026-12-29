@@ -1,0 +1,38 @@
+"""Textos da tela em cada idioma."""
+
+TEXTOS = {
+    "Português": {
+        "titulo": "📊 Análise de dados", "filtros": "Filtros",
+        "Painel": "Painel", "Conversa": "Conversa",
+        "endereco": "Este app roda em http://localhost:8502",
+        "painel_titulo": "📊 Painel de vendas", "categoria": "Categoria", "todas": "Todas",
+        "receita_total": "Receita total", "receita": "Receita", "pedidos": "Pedidos",
+        "ticket": "Ticket médio", "clientes": "Clientes únicos", "cancelamento": "Cancelamento",
+        "por_mes": "Receita por mês", "mes": "Mês", "eixo_receita": "Receita (R$)",
+        "cidades": "5 cidades que mais vendem (clique em uma barra)",
+        "baixar_excel": "⬇️ Exportar para Excel", "baixar_csv": "⬇️ Exportar vendas (CSV)",
+        "aba_resumo": "Resumo", "aba_vendas": "Vendas",
+        "indicador": "Indicador", "valor": "Valor",
+        "chat_titulo": "💬 Converse com os dados",
+        "sem_chave": "Configure OPENROUTER_API_KEY no arquivo .env para usar o chat.",
+        "exemplo": "Ex.: qual foi a receita de Acessórios?",
+        "consultando": "Consultando...", "falha": "Falha ao consultar o modelo",
+    },
+    "English": {
+        "titulo": "📊 Data analysis", "filtros": "Filters",
+        "Painel": "Dashboard", "Conversa": "Chat",
+        "endereco": "This app runs at http://localhost:8502",
+        "painel_titulo": "📊 Sales dashboard", "categoria": "Category", "todas": "All",
+        "receita_total": "Total revenue", "receita": "Revenue", "pedidos": "Orders",
+        "ticket": "Average ticket", "clientes": "Unique customers", "cancelamento": "Cancellation rate",
+        "por_mes": "Revenue by month", "mes": "Month", "eixo_receita": "Revenue (R$)",
+        "cidades": "Top 5 cities (click a bar)",
+        "baixar_excel": "⬇️ Export to Excel", "baixar_csv": "⬇️ Export sales (CSV)",
+        "aba_resumo": "Summary", "aba_vendas": "Sales",
+        "indicador": "Metric", "valor": "Value",
+        "chat_titulo": "💬 Chat with your data",
+        "sem_chave": "Set OPENROUTER_API_KEY in the .env file to use the chat.",
+        "exemplo": "E.g.: what was the revenue for Acessórios?",
+        "consultando": "Thinking...", "falha": "Could not query the model",
+    },
+}

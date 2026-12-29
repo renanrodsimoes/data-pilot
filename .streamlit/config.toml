@@ -5,19 +5,35 @@ showEmailPrompt = false
 [browser]
 gatherUsageStats = false
 
+# Com um tema claro e um escuro, o menu do app deixa trocar entre eles
 [theme]
-base = "light"
+baseRadius = "large"
+chartCategoricalColors = ["#7C3AED", "#0D9488", "#F59E0B", "#DB2777"]
+
+[theme.light]
 primaryColor = "#6D28D9"
 backgroundColor = "#F5F3FF"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#1E1B4B"
 borderColor = "#C4B5FD"
-baseRadius = "large"
-chartCategoricalColors = ["#6D28D9", "#0D9488", "#F59E0B", "#DB2777"]
 
-[theme.sidebar]
+[theme.light.sidebar]
 backgroundColor = "#1E1B4B"
 secondaryBackgroundColor = "#312E81"
 textColor = "#F5F3FF"
 primaryColor = "#A78BFA"
 borderColor = "#6D28D9"
+
+[theme.dark]
+primaryColor = "#A78BFA"
+backgroundColor = "#12102A"
+secondaryBackgroundColor = "#1E1B4B"
+textColor = "#F5F3FF"
+borderColor = "#4C1D95"
+
+[theme.dark.sidebar]
+backgroundColor = "#0B0A1C"
+secondaryBackgroundColor = "#312E81"
+textColor = "#F5F3FF"
+primaryColor = "#A78BFA"
+borderColor = "#4C1D95"
