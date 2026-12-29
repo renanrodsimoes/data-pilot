@@ -2,6 +2,7 @@
 
 import os
 from base64 import b64encode
+from functools import partial
 from io import BytesIO
 
 import pandas as pd
@@ -41,12 +42,29 @@ CORES_CIDADES = {
 }
 
 
+def mostrar(figura, **opcoes) -> None:
+    """Gráfico travado: não arrasta nem dá zoom sem querer."""
+    figura.update_layout(dragmode=False)
+    figura.update_xaxes(fixedrange=True)
+    figura.update_yaxes(fixedrange=True)
+    st.plotly_chart(figura, config={"displayModeBar": False, "scrollZoom": False,
+                                    "doubleClick": False}, **opcoes)
+
+
+def clicar_cidade(chave: str) -> None:
+    """Clicar numa barra escolhe a cidade; clicar nela de novo desmarca."""
+    pontos = st.session_state[chave]["selection"]["points"]
+    if pontos:
+        clicada = pontos[0]["y"]
+        atual = st.session_state.get("cidade_escolhida")
+        st.session_state.cidade_escolhida = None if clicada == atual else clicada
+    # Gráfico com chave nova começa sem seleção, então o próximo clique sempre conta
+    st.session_state.cliques = st.session_state.get("cliques", 0) + 1
+
+
 def grafico_cidades(dados) -> str | None:
     """Desenha o ranking e devolve a cidade clicada, se houver."""
-    # A seleção do clique anterior fica guardada na chave do gráfico
-    estado = st.session_state.get("cidades")
-    pontos = estado["selection"]["points"] if estado else []
-    escolhida = pontos[0]["y"] if pontos else None
+    escolhida = st.session_state.get("cidade_escolhida")
 
     ranking = metrics.top_cidades(dados)
     cores = [CORES_CIDADES.get(c, ("#DDD6FE", "#6D28D9"))[c == escolhida]
@@ -57,7 +75,8 @@ def grafico_cidades(dados) -> str | None:
     figura.update_traces(marker_color=cores, selected_marker_opacity=1,
                          unselected_marker_opacity=1)
     figura.update_yaxes(autorange="reversed")
-    st.plotly_chart(figura, key="cidades", on_select="rerun", selection_mode="points")
+    chave = f"cidades_{st.session_state.get('cliques', 0)}"
+    mostrar(figura, key=chave, on_select=partial(clicar_cidade, chave), selection_mode="points")
 
     if escolhida in set(ranking["cidade"]):
         cidade = metrics.filtrar(dados, cidade=escolhida)
@@ -80,7 +99,7 @@ def grafico_cancelamento(dados, local: str) -> None:
                             "cancelados": t["cancelados"], "pedidos": t["pedidos"]})
     figura.update_traces(marker_color="#DB2777", texttemplate="%{text:.0f}%")
     figura.update_xaxes(type="category")
-    st.plotly_chart(figura)
+    mostrar(figura)
 
 
 def resumo(dados) -> pd.DataFrame:
@@ -146,10 +165,13 @@ def painel() -> None:
     c4.metric(t["clientes"], metrics.clientes_unicos(dados), border=True)
     c5.metric(t["cancelamento"], f"{metrics.taxa_cancelamento(dados):.2f}%".replace(".", ","), border=True)
 
+    # Cursor normal (seta) sobre os gráficos
+    st.html("<style>.js-plotly-plot .draglayer * {cursor: default !important;}</style>")
+
     mensal = px.bar(metrics.receita_por_mes(dados), x="mes", y="receita",
                     title=t["por_mes"], labels={"mes": t["mes"], "receita": t["eixo_receita"]})
     mensal.update_xaxes(type="category")
-    st.plotly_chart(mensal)
+    mostrar(mensal)
 
     cidade = grafico_cidades(dados)
 
