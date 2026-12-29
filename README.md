@@ -49,7 +49,7 @@ Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 | Ferramenta | Retorna |
 | --- | --- |
 | `receita_total` | Faturamento dos pedidos concluídos |
-| `total_pedidos` | Quantidade de pedidos concluídos |
+| `total_pedidos` | Quantidade de vendas, avisando quantas foram canceladas |
 | `ticket_medio` | Valor médio por pedido |
 | `clientes_unicos` | Clientes diferentes que compraram |
 | `taxa_cancelamento` | Percentual de pedidos cancelados |
@@ -68,6 +68,8 @@ Todas aceitam `categoria`, `cidade`, `data_inicio` e `data_fim` (opcionais).
 - **Tema visual** próprio, definido em `.streamlit/config.toml`.
 - Filtro por **período** e por **cidade** nas perguntas do chat.
 - Ferramenta que **separa as vendas por cidade**.
+- O chat encontra categorias e cidades **sem acento** e avisa quando a venda foi **cancelada**, em vez de responder que não houve.
+- Gráficos travados, para não arrastar nem dar zoom sem querer.
 
 ## Estrutura
 
